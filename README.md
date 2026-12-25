@@ -16,6 +16,11 @@ just north of west.
 Imagine holding each chart overhead with north at the top. East is on
 your left. The center is directly above you, and the rim is the horizon.
 
+The gold star marks Alcyone at the selected time. The arrows trace its
+path from the northeast horizon on 24 December to the northwest horizon
+on 25 December. At upper transit, Alcyone reaches its highest point in the
+sky, closest to the center of the chart.
+
 | MSK (UTC+3) | 24 Dec 20:21 | 24 Dec 21:21 | 25 Dec 02:51 |
 | --- | :---: | :---: | :---: |
 | Sky chart | ![Alcyone in the southeast](examples/innopolis/alcyone.svg) | ![Alcyone almost due south](examples/innopolis/alcyone-2121.svg) | ![Alcyone just north of west](examples/innopolis/alcyone-0251.svg) |
@@ -31,9 +36,16 @@ true north (0°) and increases toward east (90°), south (180°) and west
 You'll need Go 1.27.5 or later. The [example](examples/innopolis/main.go)
 uses only the standard library and writes SVG to standard output.
 
-Set the local time with `-at HH:MM` (MSK, UTC+3). The default is `20:21`. To keep
-the whole night together, the example treats times from 12:00 to 23:59
-as 24 December 2026 and times from 00:00 to 11:59 as 25 December.
+Set the local time with `-at HH:MM` (MSK, UTC+3). The default is `20:21`.
+The example covers one night, from noon on 24 December 2026 to 11:59
+the next morning.
+
+Try `06:05` to see the chart just after Alcyone sets. The gold star
+disappears below the horizon, but the path stays on the chart.
+
+```sh
+go run ./examples/innopolis -at 06:05 > sky.svg
+```
 
 To redraw all three charts, run these commands from the repository root.
 
@@ -64,6 +76,19 @@ declination into a unit vector pointing at the star.
 [`horizontal.go`](internal/astro/horizontal.go) uses the observer's latitude
 to express that vector in terms of east, north and up. A star directly
 overhead has an altitude of 90° and no azimuth.
+
+[`horizon.go`](internal/astro/horizon.go) uses the star's minimum and maximum
+altitudes to check whether it crosses the horizon. For Alcyone in Innopolis,
+those limits are −10.06° and +58.44°.
+
+The example uses [`transit.go`](internal/astro/transit.go) to find the upper
+transit closest to midnight. [`rise_set.go`](internal/astro/rise_set.go)
+calculates the rise before that transit and the set after it. Alcyone
+rises in daylight and spends about 17 hours and 27 minutes above the horizon.
+
+[`track.go`](internal/astro/track.go) samples that interval at equal steps
+of at most five minutes. The first, middle and last points mark rise,
+upper transit and set.
 
 [`internal/projection`](internal/projection) maps the direction onto a disk.
 A star 45° above the horizon falls halfway between the center and the rim.
