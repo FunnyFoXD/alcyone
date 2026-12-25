@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"
+     role="img" aria-labelledby="title description" font-family="DejaVu Sans, sans-serif">
+  <title id="title">Alcyone over Innopolis · 24 Dec 2026 21:21 MSK</title>
+  <desc id="description">Altitude 58.44°, azimuth 180.03°. North is up and east is left. The horizon is the outer circle.</desc>
+  <defs>
+    <radialGradient id="sky">
+      <stop stop-color="#0b162c"/>
+      <stop offset="0.8" stop-color="#102640"/>
+      <stop offset="1" stop-color="#163850"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff5c9" stop-opacity=".85"/>
+      <stop offset=".24" stop-color="#ffc675" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ffc675" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" rx="18" fill="#081322"/>
+  <circle id="horizon" cx="300" cy="300" r="260" fill="url(#sky)" stroke="#80b4c9" stroke-width="1.5"/>
+  <g fill="none" stroke="#54839b">
+    <circle cx="300" cy="300" r="253" stroke-width="6" stroke-dasharray="1 21.078"/>
+    <path d="M300 40V560 M40 300H560"/>
+    <path d="M300 40V560 M40 300H560" transform="rotate(45 300 300)" stroke-dasharray="3 6" opacity=".65"/>
+    <circle cx="300" cy="300" r="173.33"/>
+    <circle cx="300" cy="300" r="86.67"/>
+  </g>
+  <g fill="#a2c6d9" font-size="13">
+    <text x="311" y="120">30°</text>
+    <text x="311" y="207">60°</text>
+  </g>
+  <g fill="#cae6ef" font-size="16" font-weight="bold" text-anchor="middle">
+    <text x="300" y="26">N</text>
+    <text x="20" y="306">E</text>
+    <text x="300" y="586">S</text>
+    <text x="580" y="306">W</text>
+  </g>
+  <circle cx="300" cy="300" r="4" fill="#081322" stroke="#cae6ef"/>
+  <line x1="300" y1="300" x2="300.04" y2="391.18" stroke="#ffd28c" stroke-dasharray="2 4"/>
+  <circle cx="300.04" cy="391.18" r="29" fill="url(#glow)"/>
+  <path transform="translate(300.04 391.18)" d="M0 -15L2 -2L12 0L2 2L0 15L-2 2L-12 0L-2 -2Z" fill="#ffdb95"/>
+  <circle id="star" cx="300.04" cy="391.18" r="4" fill="#fff9df"/>
+  <g fill="#eef6ff" font-size="20">
+    <text x="24" y="37" fill="#ffdb95" font-family="DejaVu Serif, serif" font-size="25">Alcyone</text>
+    <text x="576" y="36" text-anchor="end">21:21 MSK</text>
+    <text x="24" y="576">58.44°</text>
+    <text x="576" y="576" text-anchor="end">180.03°</text>
+  </g>
+  <g fill="#a2c6d9" font-size="13">
+    <text x="24" y="59">Innopolis</text>
+    <text x="576" y="59" text-anchor="end">24 Dec 2026</text>
+    <text x="24" y="548" letter-spacing="1.6">ALTITUDE</text>
+    <text x="576" y="548" letter-spacing="1.6" text-anchor="end">AZIMUTH</text>
+  </g>
+</svg>
