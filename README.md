@@ -66,10 +66,17 @@ Run all tests with `go test ./...`.
 
 ## How the calculation works
 
-The observer is at 55.74982° N, 48.74754° E.
-[`sidereal.go`](internal/astro/sidereal.go) calculates local sidereal time from
-the observation time and longitude. Subtracting Alcyone's right ascension
-gives its hour angle.
+I start with Alcyone's J2000 coordinates, 56.87115° in right ascension and
++24.10514° in declination. As Earth's rotation axis slowly changes direction,
+the celestial equator moves with it. [`MeanOfDate`](internal/astro/precession.go)
+uses the IAU 1976 precession model to express the same direction relative
+to the mean equator and equinox on the observation date.
+
+The observer is in Innopolis at 55.74982° N, 48.74754° E.
+[`sidereal.go`](internal/astro/sidereal.go) calculates local mean sidereal time
+from the observation time and longitude. Subtracting the star's right
+ascension for that date gives its hour angle. Using the J2000 value directly
+would put Alcyone's upper transit about 96 seconds too early that night.
 
 [`equatorial.go`](internal/astro/equatorial.go) turns the hour angle and
 declination into a unit vector pointing at the star.
@@ -81,7 +88,9 @@ overhead has an altitude of 90° and no azimuth.
 altitudes to check whether it crosses the horizon. For Alcyone in Innopolis,
 those limits are −10.06° and +58.44°.
 
-The example uses [`transit.go`](internal/astro/transit.go) to find the upper
+The gold star uses the coordinates at the time you select. For the path,
+I keep the coordinates fixed at local midnight so all three charts show
+the same arc. [`transit.go`](internal/astro/transit.go) finds the upper
 transit closest to midnight. [`rise_set.go`](internal/astro/rise_set.go)
 calculates the rise before that transit and the set after it. Alcyone
 rises in daylight and spends about 17 hours and 27 minutes above the horizon.
@@ -94,8 +103,10 @@ upper transit and set.
 A star 45° above the horizon falls halfway between the center and the rim.
 [`internal/svg`](internal/svg) draws the chart on a 600 × 600 canvas.
 
-The example uses mean coordinates for December 2026. The package doesn't yet
-correct J2000 coordinates for precession. It treats UT1 as UTC and ignores
+Precession uses Terrestrial Time (TT). The [UTC offset table](internal/astro/terrestrial.go)
+covers 1 January 1972 through 27 June 2027, inclusive. Outside that range,
+`MeanOfDate` reports that it can't calculate the coordinates. For sidereal
+time, I approximate UT1 with UTC. The charts ignore proper motion, nutation,
 atmospheric refraction and local terrain.
 
 ## License
