@@ -17,8 +17,8 @@ import (
 const (
 	// Innopolis, in degrees north and east.
 	latitude, longitude = 55.74982, 48.74754
-	// Mean coordinates of Alcyone for December 2026, in degrees.
-	ra, declination = 57.27337, 24.18678
+	// Alcyone's J2000 right ascension and declination, in degrees.
+	raJ2000, decJ2000 = 56.87115, 24.10514
 )
 
 var (
@@ -40,19 +40,29 @@ func observationTime(clock string) (time.Time, error) {
 	return time.Date(midnight.Year(), midnight.Month(), day, t.Hour(), t.Minute(), 0, 0, msk), nil
 }
 
-func alcyone(at time.Time) svg.Observation {
+func alcyone(at time.Time) (svg.Observation, error) {
+	star := astro.J2000Direction(raJ2000, decJ2000)
+	current, ok := star.MeanOfDate(at)
+	if !ok || !current.RADefined {
+		return svg.Observation{}, fmt.Errorf("cannot determine Alcyone's coordinates at %v", at)
+	}
 	lst := astro.LocalSiderealDegrees(at, longitude)
-	h := astro.HourAngleDegrees(lst, ra)
-	direction := astro.EquatorialDirection(h, declination).Horizontal(latitude)
-	// Keep the same observing night's track even after the star has set.
-	upper := astro.NearestUpperTransit(midnight, longitude, ra)
+	h := astro.HourAngleDegrees(lst, current.RADeg)
+	direction := astro.EquatorialDirection(h, current.DeclinationDeg).Horizontal(latitude)
+
+	// Hold the coordinates fixed at local midnight for the whole night's arc.
+	night, ok := star.MeanOfDate(midnight)
+	if !ok || !night.RADefined {
+		return svg.Observation{}, fmt.Errorf("cannot determine Alcyone's coordinates at %v", midnight)
+	}
+	upper := astro.NearestUpperTransit(midnight, longitude, night.RADeg)
 	return svg.Observation{
 		Star:      "Alcyone",
 		Location:  "Innopolis",
 		Time:      at.In(msk),
 		Direction: direction,
-		Track:     astro.RiseSetTrack(upper, latitude, declination),
-	}
+		Track:     astro.RiseSetTrack(upper, latitude, night.DeclinationDeg),
+	}, nil
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
@@ -75,7 +85,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
-	if err := svg.Render(stdout, alcyone(at)); err != nil {
+	obs, err := alcyone(at)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	if err := svg.Render(stdout, obs); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}

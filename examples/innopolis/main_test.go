@@ -6,7 +6,18 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/FunnyFoXD/alcyone/internal/svg"
 )
+
+func mustAlcyone(t *testing.T, at time.Time) svg.Observation {
+	t.Helper()
+	obs, err := alcyone(at)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return obs
+}
 
 func TestObservationTime(t *testing.T) {
 	for _, tc := range []struct {
@@ -31,14 +42,20 @@ func TestObservationTime(t *testing.T) {
 func TestAlcyoneSameInstant(t *testing.T) {
 	utc := time.Date(2026, time.December, 24, 23, 51, 0, 0, time.UTC)
 	local := time.Date(2026, time.December, 25, 2, 51, 0, 0, msk)
-	got := alcyone(utc)
-	if got.Time != local || got.Direction != alcyone(local).Direction {
+	got := mustAlcyone(t, utc)
+	if got.Time != local || got.Direction != mustAlcyone(t, local).Direction {
 		t.Errorf("expected the same observation in MSK, got %+v", got)
 	}
 }
 
+func TestAlcyoneOutsideUTCTable(t *testing.T) {
+	if _, err := alcyone(time.Unix(0, 0)); err == nil {
+		t.Error("expected an error before the start of the UTC offset table")
+	}
+}
+
 func TestTrackStaysWithObservingNight(t *testing.T) {
-	want := alcyone(midnight).Track
+	want := mustAlcyone(t, midnight).Track
 	if len(want) == 0 || !want[0].Time.Before(midnight) || !want[len(want)-1].Time.After(midnight) {
 		t.Fatal("expected a rise-to-set arc spanning midnight")
 	}
@@ -47,7 +64,7 @@ func TestTrackStaysWithObservingNight(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(alcyone(at).Track, want) {
+		if !slices.Equal(mustAlcyone(t, at).Track, want) {
 			t.Errorf("unexpected change of track at %s", clock)
 		}
 	}
