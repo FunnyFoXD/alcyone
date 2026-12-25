@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"os"
+	"slices"
 	"testing"
 	"time"
 )
@@ -33,6 +34,22 @@ func TestAlcyoneSameInstant(t *testing.T) {
 	got := alcyone(utc)
 	if got.Time != local || got.Direction != alcyone(local).Direction {
 		t.Errorf("expected the same observation in MSK, got %+v", got)
+	}
+}
+
+func TestTrackStaysWithObservingNight(t *testing.T) {
+	want := alcyone(midnight).Track
+	if len(want) == 0 || !want[0].Time.Before(midnight) || !want[len(want)-1].Time.After(midnight) {
+		t.Fatal("expected a rise-to-set arc spanning midnight")
+	}
+	for _, clock := range []string{"12:00", "20:21", "21:21", "02:51", "11:59"} {
+		at, err := observationTime(clock)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(alcyone(at).Track, want) {
+			t.Errorf("unexpected change of track at %s", clock)
+		}
 	}
 }
 

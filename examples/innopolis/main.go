@@ -21,7 +21,10 @@ const (
 	ra, declination = 57.27337, 24.18678
 )
 
-var msk = time.FixedZone("MSK", 3*3600)
+var (
+	msk      = time.FixedZone("MSK", 3*3600)
+	midnight = time.Date(2026, time.December, 25, 0, 0, 0, 0, msk)
+)
 
 // observationTime keeps both sides of midnight in the same observing night.
 func observationTime(clock string) (time.Time, error) {
@@ -30,22 +33,25 @@ func observationTime(clock string) (time.Time, error) {
 	if err != nil || len(clock) != len(layout) {
 		return time.Time{}, fmt.Errorf("invalid MSK time %q, expected HH:MM", clock)
 	}
-	day := 24
-	if t.Hour() < 12 {
-		day++
+	day := midnight.Day()
+	if t.Hour() >= 12 {
+		day--
 	}
-	return time.Date(2026, time.December, day, t.Hour(), t.Minute(), 0, 0, msk), nil
+	return time.Date(midnight.Year(), midnight.Month(), day, t.Hour(), t.Minute(), 0, 0, msk), nil
 }
 
 func alcyone(at time.Time) svg.Observation {
 	lst := astro.LocalSiderealDegrees(at, longitude)
 	h := astro.HourAngleDegrees(lst, ra)
 	direction := astro.EquatorialDirection(h, declination).Horizontal(latitude)
+	// Keep the same observing night's track even after the star has set.
+	upper := astro.NearestUpperTransit(midnight, longitude, ra)
 	return svg.Observation{
 		Star:      "Alcyone",
 		Location:  "Innopolis",
 		Time:      at.In(msk),
 		Direction: direction,
+		Track:     astro.RiseSetTrack(upper, latitude, declination),
 	}
 }
 
