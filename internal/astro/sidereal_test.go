@@ -15,8 +15,7 @@ func TestJulianDate(t *testing.T) {
 
 func TestAlcyoneInnopolis(t *testing.T) {
 	const latitude, longitude = 55.74982, 48.74754
-	// Alcyone's approximate mean coordinates for December 2026 after precession.
-	const ra, declination = 57.27337, 24.18678
+	alcyone := J2000Direction(56.87115, 24.10514)
 	msk := time.FixedZone("MSK", 3*3600)
 
 	// Reference LST and hour angle from the USNO GMST formula, using UT1 ≈ UTC.
@@ -31,12 +30,16 @@ func TestAlcyoneInnopolis(t *testing.T) {
 		{time.Date(2026, 12, 24, 21, 21, 0, 0, msk), 57.288, 0.015, 58.44, 180.03},
 		{time.Date(2026, 12, 25, 2, 51, 0, 0, msk), 140.014, 82.741, 23.80, 278.50},
 	} {
+		mean, ok := alcyone.MeanOfDate(tc.at)
+		if !ok || !mean.RADefined {
+			t.Fatalf("%s: expected mean coordinates for Alcyone", tc.at)
+		}
 		lst := LocalSiderealDegrees(tc.at, longitude)
-		h := HourAngleDegrees(lst, ra)
-		v := EquatorialDirection(h, declination).Horizontal(latitude)
+		h := HourAngleDegrees(lst, mean.RADeg)
+		v := EquatorialDirection(h, mean.DeclinationDeg).Horizontal(latitude)
 		alt, az, ok := v.AnglesDegrees()
-		t.Logf("%s  JD %.5f  LST %.3f°  H %+.3f°  alt %.2f°  az %.2f°",
-			tc.at.Format("02 Jan 15:04 MST"), JulianDate(tc.at), lst, h, alt, az)
+		t.Logf("%s  JD(UTC) %.5f  RA %.8f°  Dec %+.8f°  LST %.3f°  H %+.3f°  alt %.2f°  az %.2f°",
+			tc.at.Format("02 Jan 15:04 MST"), JulianDate(tc.at), mean.RADeg, mean.DeclinationDeg, lst, h, alt, az)
 		checkClose(t, lst, tc.wantLST, 0.001)
 		checkClose(t, h, tc.wantH, 0.001)
 		checkClose(t, alt, tc.wantAltitude, 0.005)
