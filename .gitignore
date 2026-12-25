@@ -1,0 +1,21 @@
+# Local project notes
+/ALCYONE.md
+/ALCYCLONE.md
+
+# Go builds, test binaries and coverage reports
+/alcyone
+/bin/
+*.exe
+*.test
+*.out
+/coverage.html
+
+# Local Go workspace
+/go.work
+/go.work.sum
+
+# Local settings
+.env
+.env.local
+/.idea/
+/.vscode/
