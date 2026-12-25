@@ -19,6 +19,7 @@ type Observation struct {
 	Star, Location string
 	Time           time.Time
 	Direction      astro.HorizontalVector
+	Track          []astro.TrackPoint // Optional rise-to-set arc from astro.RiseSetTrack.
 }
 
 // chartData adds the display coordinates and labels used by the template.
@@ -28,6 +29,7 @@ type chartData struct {
 	Visible  bool
 	Altitude float64
 	Azimuth  string
+	Arc      *trackData
 }
 
 //go:embed chart.svg.tmpl
@@ -58,6 +60,13 @@ func Render(w io.Writer, obs Observation) error {
 	}
 	if visible {
 		data.X, data.Y = pixels(point)
+	}
+	if len(obs.Track) > 0 {
+		arc, err := projectTrack(obs.Track, obs.Time.Location())
+		if err != nil {
+			return err
+		}
+		data.Arc = arc
 	}
 	if defined {
 		// At display precision a direction just west of north can round to 360°.

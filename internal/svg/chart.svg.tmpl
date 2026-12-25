@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"
      role="img" aria-labelledby="title description" font-family="DejaVu Sans, sans-serif">
   <title id="title">{{.Star | html}} over {{.Location | html}} · {{.Time.Format "02 Jan 2006 15:04 MST" | html}}</title>
-  <desc id="description">Altitude {{printf "%.2f" .Altitude}}°, azimuth {{.Azimuth}}. North is up and east is left. The horizon is the outer circle.</desc>
+  <desc id="description">Altitude {{printf "%.2f" .Altitude}}°, azimuth {{.Azimuth}}. North is up and east is left. The horizon is the outer circle.{{with .Arc}}
+    The curve runs from rise on {{.Rise.Time.Format "02 Jan at 15:04:05 MST" | html}} through upper transit at {{.Transit.Time.Format "15:04:05"}} to set on {{.Set.Time.Format "02 Jan at 15:04:05 MST" | html}}.{{end}}</desc>
   <defs>
     <radialGradient id="sky">
       <stop stop-color="#0b162c"/>
@@ -13,10 +14,16 @@
       <stop offset=".24" stop-color="#ffc675" stop-opacity=".32"/>
       <stop offset="1" stop-color="#ffc675" stop-opacity="0"/>
     </radialGradient>
+    {{- with .Arc}}
+    <mask id="grid-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="600">
+      <rect width="600" height="600" fill="white"/>
+      <rect transform="{{printf "translate(%.2f %.2f)" .Transit.X .Transit.Y}}" x="-45" y="18" width="90" height="48" fill="black"/>
+    </mask>
+    {{- end}}
   </defs>
   <rect width="600" height="600" rx="18" fill="#081322"/>
   <circle id="horizon" cx="300" cy="300" r="260" fill="url(#sky)" stroke="#80b4c9" stroke-width="1.5"/>
-  <g fill="none" stroke="#54839b">
+  <g fill="none" stroke="#54839b"{{if .Arc}} mask="url(#grid-gap)"{{end}}>
     {{/* One tick every 5 degrees. Each dash and gap spans 2π × 253 / 72. */ -}}
     <circle cx="300" cy="300" r="253" stroke-width="6" stroke-dasharray="1 21.078"/>
     <path d="M300 40V560 M40 300H560"/>
@@ -36,6 +43,34 @@
     <text x="580" y="306">W</text>
   </g>
   <circle cx="300" cy="300" r="4" fill="#081322" stroke="#cae6ef"/>
+  {{with .Arc -}}
+  <g id="diurnal-track" fill="#86e4d5">
+    <polyline id="rise-to-set" fill="none" stroke="#75d9cf" stroke-width="2" stroke-linejoin="round"
+              points="{{range $i, $p := .Points}}{{if $i}} {{end}}{{printf "%.2f,%.2f" $p.X $p.Y}}{{end}}"/>
+    {{range .Arrows -}}
+    <path transform="{{printf "translate(%.2f %.2f) rotate(%.2f)" .X .Y .Angle}}" d="M7 0L-5 -5L-3 0L-5 5Z"/>
+    {{end -}}
+    <g fill="#102640" stroke="#86e4d5" stroke-width="2">
+      <circle id="rise" cx="{{printf "%.2f" .Rise.X}}" cy="{{printf "%.2f" .Rise.Y}}" r="5"/>
+      <circle id="transit" cx="{{printf "%.2f" .Transit.X}}" cy="{{printf "%.2f" .Transit.Y}}" r="5"/>
+      <circle id="set" cx="{{printf "%.2f" .Set.X}}" cy="{{printf "%.2f" .Set.Y}}" r="5"/>
+    </g>
+    <g font-size="16" fill="#d2f7f1">
+      <g transform="{{printf "translate(%.2f %.2f)" .Rise.X .Rise.Y}}">
+        <text x="23" y="1" fill="#86e4d5" font-size="12" letter-spacing="1.5">RISE</text>
+        <text x="23" y="22">{{.Rise.Time.Format "15:04:05"}}</text>
+      </g>
+      <g transform="{{printf "translate(%.2f %.2f)" .Transit.X .Transit.Y}}" text-anchor="middle">
+        <text y="36" fill="#86e4d5" font-size="12" letter-spacing="1.5">TRANSIT</text>
+        <text y="57">{{.Transit.Time.Format "15:04:05"}}</text>
+      </g>
+      <g transform="{{printf "translate(%.2f %.2f)" .Set.X .Set.Y}}" text-anchor="end">
+        <text x="-23" y="1" fill="#86e4d5" font-size="12" letter-spacing="1.5">SET</text>
+        <text x="-23" y="22">{{.Set.Time.Format "15:04:05"}}</text>
+      </g>
+    </g>
+  </g>
+  {{end -}}
   {{if .Visible -}}
   {{$x := printf "%.2f" .X -}}
   {{$y := printf "%.2f" .Y -}}
