@@ -6,6 +6,15 @@ import (
 	"time"
 )
 
+// Mean sidereal angle swept in 24 hours in the linear GMST model.
+const siderealDegreesPerDay = 360.98564736629
+
+// durationForSiderealAngle converts a signed change in hour angle to elapsed time.
+func durationForSiderealAngle(degrees float64) time.Duration {
+	days := degrees / siderealDegreesPerDay
+	return time.Duration(days * float64(24*time.Hour))
+}
+
 // JulianDate returns a Julian date using UTC and uniform 86400-second days.
 func JulianDate(t time.Time) float64 {
 	const unixEpochJD = 2440587.5
@@ -19,7 +28,7 @@ func LocalSiderealDegrees(t time.Time, longitudeDeg float64) float64 {
 	// Linear approximation near J2000, with angles in degrees.
 	// https://www.pp.rhul.ac.uk/~cowan/ph290/notes.pdf (eq. 2.20)
 	days := JulianDate(t) - 2451545.0
-	gmst := 280.46061837 + 360.98564736629*days
+	gmst := 280.46061837 + siderealDegreesPerDay*days
 	return wrapDegrees(gmst + longitudeDeg)
 }
 
