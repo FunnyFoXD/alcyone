@@ -5,6 +5,41 @@ import (
 	"testing"
 )
 
+func TestJ2000Direction(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		ra, declination float64
+		want            J2000Vector
+	}{
+		{"vernal equinox", 0, 0, J2000Vector{1, 0, 0}},
+		{"quarter turn east", 90, 0, J2000Vector{0, 1, 0}},
+		{"autumnal equinox", 180, 0, J2000Vector{-1, 0, 0}},
+		{"three quarters east", 270, 0, J2000Vector{0, -1, 0}},
+		{"full turn", 360, 0, J2000Vector{1, 0, 0}},
+		{"north celestial pole", 37, 90, J2000Vector{0, 0, 1}},
+		{"south celestial pole", 212, -90, J2000Vector{0, 0, -1}},
+		{"south of equator", 45, -45, J2000Vector{0.5, 0.5, -math.Sqrt2 / 2}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := J2000Direction(tc.ra, tc.declination)
+			checkClose(t, got.X, tc.want.X, 1e-12)
+			checkClose(t, got.Y, tc.want.Y, 1e-12)
+			checkClose(t, got.Z, tc.want.Z, 1e-12)
+		})
+	}
+}
+
+func TestAlcyoneJ2000Direction(t *testing.T) {
+	const ra, declination = 56.87115, 24.10514
+	v := J2000Direction(ra, declination)
+	t.Logf("RA %.5f°  Dec %+.5f°  X %.6f  Y %.6f  Z %.6f", ra, declination, v.X, v.Y, v.Z)
+
+	checkClose(t, v.X, 0.498865496, 1e-9)
+	checkClose(t, v.Y, 0.764416490, 1e-9)
+	checkClose(t, v.Z, 0.408412349, 1e-9)
+	checkClose(t, v.X*v.X+v.Y*v.Y+v.Z*v.Z, 1, 1e-12)
+}
+
 func TestEquatorialDirection(t *testing.T) {
 	for _, tc := range []struct {
 		name                   string

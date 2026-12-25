@@ -23,16 +23,6 @@ func (v EquatorialVector) Horizontal(latitudeDeg float64) HorizontalVector {
 // from north in [0, 360). At the zenith or nadir, azimuthDefined is false
 // and the azimuth value should be ignored.
 func (v HorizontalVector) AnglesDegrees() (altitude, azimuth float64, azimuthDefined bool) {
-	horizontal := math.Hypot(v.E, v.N)
-	// Using both legs of the triangle preserves small offsets from the zenith.
-	altitude = math.Atan2(v.U, horizontal) / radiansPerDegree
-
-	// A rotation can leave a tiny horizontal component from float64 roundoff.
-	const verticalTolerance = 1e-15
-	if horizontal <= verticalTolerance*math.Abs(v.U) {
-		return altitude, 0, false
-	}
-
-	azimuth = wrapDegrees(math.Atan2(v.E, v.N) / radiansPerDegree)
-	return altitude, azimuth, true
+	// Azimuth runs from north toward east.
+	return sphericalAnglesDegrees(v.N, v.E, v.U)
 }
